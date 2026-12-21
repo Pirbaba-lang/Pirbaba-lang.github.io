@@ -1,0 +1,239 @@
+use std;
+// build_site.prr — Pirbaba language landing page generator.
+// Emits index.html, 404.html, sitemap.xml, robots.txt,
+// favicon.svg at repo root. Tailwind Play CDN + inline
+// config (static GitHub Pages, no Node/Python build step).
+// Usage: pirbaba build scripts/build_site.prr /tmp/build_site
+//        /tmp/build_site [--check] [root]
+
+fn s_new(t: &str) -> String {
+  let mut s: String = string_new();
+  let i: i64 = string_init(&mut s);
+  let p: bool = string_push_str(&mut s, t);
+  return s;
+}
+fn add(dst: &mut String, t: &str) -> i64 {
+  let p: bool = string_push_str(dst, t);
+  return string_len(dst);
+}
+fn s_clone(a: &String) -> String {
+  let mut s: String = string_new();
+  let i: i64 = string_init(&mut s);
+  let mut j: i64 = 0;
+  while j < string_len(a) {
+    let p: bool = string_push_byte(&mut s, string_byte_at(a, j));
+    j = j + 1;
+  }
+  return s;
+}
+fn nul_clone(path: &String) -> String {
+  let mut c: String = s_clone(path);
+  let p: bool = string_push_byte(&mut c, 0);
+  return c;
+}
+fn s_cmp(a: &String, b: &String) -> i64 {
+  let mut i: i64 = 0;
+  while i < string_len(a) {
+    if i >= string_len(b) { return 1; }
+    let ba: i64 = string_byte_at(a, i);
+    let bb: i64 = string_byte_at(b, i);
+    if ba < bb { return 0 - 1; }
+    if ba > bb { return 1; }
+    i = i + 1;
+  }
+  if string_len(a) < string_len(b) { return 0 - 1; }
+  return 0;
+}
+fn write_str(path: &String, content: &String) -> i64 {
+  let mut ptr: i64 = 0;
+  unsafe { ptr = string_data_ptr(content); }
+  let pc: String = nul_clone(path);
+  let r: Result<i64, i64> = file_write_bytes(string_as_str(&pc),
+    ptr, string_len(content));
+  match r { Ok(v) => { return v; } Err(e) => { return e; } }
+}
+fn emit(root: &String, name: &str, content: &String, check: i64) -> i64 {
+  let mut path: String = s_clone(root);
+  let a1: i64 = add(&mut path, "/");
+  let a2: i64 = add(&mut path, name);
+  if check == 0 {
+    let w: i64 = write_str(&path, content);
+    print("wrote ");
+    println(name);
+    return 0;
+  }
+  let pc: String = nul_clone(&path);
+  if file_exists(string_as_str(&pc)) == false {
+    eprint("check FAIL missing: ");
+    eprintln(name);
+    return 1;
+  }
+  let mut cur: String = string_new();
+  let ci: i64 = string_init(&mut cur);
+  let pc2: String = nul_clone(&path);
+  let r: Result<i64, i64> = file_read(string_as_str(&pc2), &mut cur);
+  if s_cmp(&cur, content) != 0 {
+    eprint("check FAIL differs: ");
+    eprintln(name);
+    return 1;
+  }
+  return 0;
+}
+
+fn head(dst: &mut String, title: &str) -> i64 {
+  let a: i64 = add(dst, "<!doctype html>\n<html lang='en' class='scroll-smooth'>\n<head>\n<meta charset='utf-8'>\n<meta name='viewport' content='width=device-width,initial-scale=1'>\n<title>");
+  let b: i64 = add(dst, title);
+  let c: i64 = add(dst, "</title>\n<meta name='description' content='Pirbaba — a self-hosting programming language you can write in English, Bangla or Banglish. Rust-like ownership safety, no GC, single binary.'>\n<meta property='og:title' content='Pirbaba — English = Bangla = Banglish'>\n<meta property='og:description' content='A self-hosting language with ownership safety and no GC. Write it in English, Bangla or Banglish — 1:1:1.'>\n<meta property='og:type' content='website'>\n<meta property='og:url' content='https://pirbaba-lang.github.io/'>\n<meta name='theme-color' content='#006a4e'>\n<link rel='icon' href='favicon.svg' type='image/svg+xml'>\n<script src='https://cdn.tailwindcss.com'></script>\n<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{pir:{50:'#eefaf3',100:'#d7f5e4',200:'#b2eacd',300:'#7fd8ae',400:'#45bd8a',500:'#22a06f',600:'#12805a',700:'#006a4e',800:'#07543f',900:'#06231a',950:'#04150f'}},fontFamily:{sans:['system-ui','-apple-system','Segoe UI','Noto Sans Bengali','sans-serif'],mono:['ui-monospace','SFMono-Regular','Menlo','Consolas','monospace']}}}};</script>\n<script>if(localStorage.theme==='dark'||(!('theme' in localStorage)&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}</script>\n<style>.bitgrid{background-image:repeating-conic-gradient(rgba(255,255,255,.05) 0 25%,transparent 0 50%);background-size:18px 18px}.tabbtn[aria-selected='true']{background:#006a4e;color:#fff}@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}</style>\n</head>\n");
+  return string_len(dst);
+}
+
+fn logo(dst: &mut String) -> i64 {
+  let a: i64 = add(dst, "<svg width='34' height='34' viewBox='0 0 96 96' aria-hidden='true' class='shrink-0'><rect width='96' height='96' rx='18' fill='#06231a'/><rect x='16' y='12' width='13' height='13' rx='3' fill='#006a4e'/><rect x='33' y='12' width='13' height='13' rx='3' fill='#00a86b'/><rect x='50' y='12' width='13' height='13' rx='3' fill='#2ee6a8'/><rect x='67' y='12' width='13' height='13' rx='3' fill='#2ee6a8'/><rect x='16' y='29' width='13' height='13' rx='3' fill='#006a4e'/><rect x='33' y='29' width='13' height='13' rx='3' fill='#00a86b'/><rect x='67' y='29' width='13' height='13' rx='3' fill='#2ee6a8'/><rect x='16' y='46' width='13' height='13' rx='3' fill='#006a4e'/><rect x='33' y='46' width='13' height='13' rx='3' fill='#00a86b'/><rect x='50' y='46' width='13' height='13' rx='3' fill='#2ee6a8'/><rect x='67' y='46' width='13' height='13' rx='3' fill='#f42a41'/><rect x='16' y='63' width='13' height='13' rx='3' fill='#006a4e'/></svg>");
+  return string_len(dst);
+}
+
+fn nav(dst: &mut String) -> i64 {
+  let a: i64 = add(dst, "<body class='bg-pir-50 text-slate-900 dark:bg-pir-950 dark:text-slate-100 antialiased'>\n<a href='#main' class='sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:px-4 focus:py-2'>Skip to content</a>\n<header class='sticky top-0 z-40 backdrop-blur bg-white/85 dark:bg-pir-950/85 border-b border-pir-100 dark:border-white/10'>\n<nav class='max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3' aria-label='Main'>\n<a href='./' class='flex items-center gap-2.5 font-bold text-lg whitespace-nowrap'>");
+  let l: i64 = logo(dst);
+  let b: i64 = add(dst, "Pirbaba <span class='hidden sm:inline text-pir-700 dark:text-pir-300 font-semibold' lang='bn'>পিরবাবা</span></a>\n<div class='ml-auto flex items-center gap-1 sm:gap-2 text-sm font-medium'>\n<a class='hidden md:inline px-3 py-2 rounded-lg hover:bg-pir-100 dark:hover:bg-white/10' href='#code'>Code</a>\n<a class='hidden md:inline px-3 py-2 rounded-lg hover:bg-pir-100 dark:hover:bg-white/10' href='#features'>Features</a>\n<a class='hidden md:inline px-3 py-2 rounded-lg hover:bg-pir-100 dark:hover:bg-white/10' href='#ecosystem'>Ecosystem</a>\n<a class='px-3 py-2 rounded-lg hover:bg-pir-100 dark:hover:bg-white/10' href='https://pirbaba-lang.github.io/pirbaba-registry/'>Registry</a>\n<a class='px-3 py-2 rounded-lg hover:bg-pir-100 dark:hover:bg-white/10' href='https://github.com/Pirbaba-lang/pirbaba-lang'>GitHub</a>\n<button id='theme' type='button' aria-label='Toggle dark mode' class='px-3 py-2 rounded-lg border border-pir-200 dark:border-white/15 hover:bg-pir-100 dark:hover:bg-white/10 whitespace-nowrap'>◐ Theme</button>\n</div></nav></header>\n<main id='main'>\n");
+  return string_len(dst);
+}
+
+fn hero(dst: &mut String) -> i64 {
+  let a: i64 = add(dst, "<section class='bitgrid bg-gradient-to-br from-pir-900 via-pir-800 to-pir-700 text-white'>\n<div class='max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24'>\n<p class='inline-flex items-center gap-2 rounded-full bg-white/10 ring-1 ring-white/20 px-3 py-1 text-sm font-medium'>v0.12.0 · self-hosting · MIT</p>\n<h1 class='mt-6 text-4xl sm:text-6xl font-extrabold tracking-tight leading-tight'>Write code in your<br>own language.<br><span lang='bn' class='text-pir-200'>নিজের ভাষায় কোড লিখুন।</span></h1>\n<p class='mt-6 max-w-2xl text-lg text-pir-50/90'>Pirbaba is a self-hosting programming language with Rust-like ownership and borrow safety, explicit unsafe for hardware control, and no garbage collector. Every keyword, type and standard-library name exists in <strong>English = Bangla = Banglish, 1:1:1</strong> — the same program, three spellings.</p>\n<div class='mt-8 max-w-2xl relative rounded-2xl bg-black/45 ring-1 ring-white/15 shadow-xl'>\n<pre class='overflow-x-auto p-4 pr-24 font-mono text-sm leading-6'><code id='install'>curl -fsSL https://raw.githubusercontent.com/Pirbaba-lang/pirbaba-lang/main/install.sh | sh</code></pre>\n<button type='button' data-copy='install' class='absolute top-3 right-3 rounded-lg bg-pir-600 hover:bg-pir-500 px-3 py-1.5 text-sm font-semibold'>Copy</button></div>\n<div class='mt-8 flex flex-wrap gap-3'>\n<a href='https://github.com/Pirbaba-lang/pirbaba-lang' class='rounded-xl bg-white text-pir-900 font-bold px-5 py-3 hover:bg-pir-100'>Get Pirbaba on GitHub</a>\n<a href='https://pirbaba-lang.github.io/pirbaba-registry/' class='rounded-xl ring-1 ring-white/40 font-bold px-5 py-3 hover:bg-white/10'>Package registry</a>\n<a href='https://github.com/Pirbaba-lang/pirbaba-examples' class='rounded-xl ring-1 ring-white/40 font-bold px-5 py-3 hover:bg-white/10'>Examples</a></div>\n<dl class='mt-12 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl'>\n<div class='rounded-2xl bg-white/10 ring-1 ring-white/15 p-4'><dt class='text-sm text-pir-100'>Spellings</dt><dd class='text-2xl font-extrabold'>3 = 1:1:1</dd></div>\n<div class='rounded-2xl bg-white/10 ring-1 ring-white/15 p-4'><dt class='text-sm text-pir-100'>Bootstrap</dt><dd class='text-2xl font-extrabold'>stage2 = stage3</dd></div>\n<div class='rounded-2xl bg-white/10 ring-1 ring-white/15 p-4'><dt class='text-sm text-pir-100'>Speed vs gcc -O2</dt><dd class='text-2xl font-extrabold'>~0.86–0.92×</dd></div>\n<div class='rounded-2xl bg-white/10 ring-1 ring-white/15 p-4'><dt class='text-sm text-pir-100'>Garbage collector</dt><dd class='text-2xl font-extrabold'>None</dd></div></dl>\n</div></section>\n");
+  return string_len(dst);
+}
+
+fn code_tabs(dst: &mut String) -> i64 {
+  let a: i64 = add(dst, "<section id='code' class='max-w-6xl mx-auto px-4 sm:px-6 py-16'>\n<h2 class='text-3xl font-extrabold tracking-tight'>One program. Three spellings. <span lang='bn' class='text-pir-700 dark:text-pir-300'>এক প্রোগ্রাম, তিন বানান।</span></h2>\n<p class='mt-3 max-w-3xl text-slate-600 dark:text-slate-300'>The same Fibonacci program from the examples repository — each version compiles and runs identically (verified: exit 42). Mix spellings in one file if you like; the compiler treats them as the same tokens.</p>\n<div class='mt-8 rounded-3xl overflow-hidden ring-1 ring-pir-900/10 dark:ring-white/10 shadow-lg bg-white dark:bg-white/5'>\n<div class='flex flex-wrap gap-2 p-3 border-b border-pir-100 dark:border-white/10' role='tablist' aria-label='Language spelling'>\n<button type='button' role='tab' aria-selected='true' data-tab='en' class='tabbtn rounded-full px-4 py-2 font-semibold bg-pir-100 dark:bg-white/10'>English</button>\n<button type='button' role='tab' aria-selected='false' data-tab='bn' class='tabbtn rounded-full px-4 py-2 font-semibold bg-pir-100 dark:bg-white/10' lang='bn'>বাংলা</button>\n<button type='button' role='tab' aria-selected='false' data-tab='banglish' class='tabbtn rounded-full px-4 py-2 font-semibold bg-pir-100 dark:bg-white/10'>Banglish</button>\n<span class='ml-auto self-center font-mono text-sm text-slate-500 dark:text-slate-400'>fib.prr</span></div>\n");
+  let en: i64 = add(dst, "<pre data-panel='en' class='overflow-x-auto bg-pir-950 text-pir-50 p-5 font-mono text-sm leading-7'><code>// fib\nfn fib(n: i64) -&gt; i64 { if n &lt; 2 { return n; } return fib(n - 1) + fib(n - 2); }\nfn main() -&gt; i64 {\n  let mut s: i64 = 0; let mut i: i64 = 0;\n  while i &lt; 10 { s = s + i; i = i + 1; }\n  if s == 45 { if fib(10) == 55 { return 42; } }\n  return 1;\n}</code></pre>\n");
+  let bn: i64 = add(dst, "<pre data-panel='bn' hidden class='overflow-x-auto bg-pir-950 text-pir-50 p-5 font-mono text-sm leading-7'><code lang='bn'>কাজ ফিব(ন: সংখ্যা) -&gt; সংখ্যা { যদি ন &lt; ২ { ফেরত ন; } ফেরত ফিব(ন - ১) + ফিব(ন - ২); }\nকাজ মূল() -&gt; সংখ্যা {\n  ধরো বদলানো যোগ: সংখ্যা = ০; ধরো বদলানো ক: সংখ্যা = ০;\n  যতক্ষণ ক &lt; ১০ { যোগ = যোগ + ক; ক = ক + ১; }\n  যদি যোগ == ৪৫ { যদি ফিব(১০) == ৫৫ { ফেরত ৪২; } }\n  ফেরত ১;\n}</code></pre>\n");
+  let bl: i64 = add(dst, "<pre data-panel='banglish' hidden class='overflow-x-auto bg-pir-950 text-pir-50 p-5 font-mono text-sm leading-7'><code>kaj fib(n: songkhya) -&gt; songkhya { jodi n &lt; 2 { ferot n; } ferot fib(n - 1) + fib(n - 2); }\nkaj mul() -&gt; songkhya {\n  dhoro bodlano s: songkhya = 0; dhoro bodlano i: songkhya = 0;\n  jotokkhon i &lt; 10 { s = s + i; i = i + 1; }\n  jodi s == 45 { jodi fib(10) == 55 { ferot 42; } }\n  ferot 1;\n}</code></pre>\n</div></section>\n");
+  return string_len(dst);
+}
+
+fn card(dst: &mut String, title: &str, body: &str) -> i64 {
+  let a: i64 = add(dst, "<article class='rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md transition p-6'><h3 class='font-bold text-lg'>");
+  let b: i64 = add(dst, title);
+  let c: i64 = add(dst, "</h3><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>");
+  let d: i64 = add(dst, body);
+  let e: i64 = add(dst, "</p></article>\n");
+  return string_len(dst);
+}
+
+fn features(dst: &mut String) -> i64 {
+  let a: i64 = add(dst, "<section id='features' class='bg-white dark:bg-white/[.03] border-y border-pir-100 dark:border-white/10'>\n<div class='max-w-6xl mx-auto px-4 sm:px-6 py-16'>\n<h2 class='text-3xl font-extrabold tracking-tight'>Close to the metal, safe by default</h2>\n<div class='mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-5'>\n");
+  let c1: i64 = card(dst, "Ownership &amp; borrowing", "Rust-like move semantics, borrows and lifetimes checked at compile time. No GC pauses, no use-after-free in safe code.");
+  let c2: i64 = card(dst, "Single self-hosting binary", "Bootstrapped from hand-written x86-64 assembly; the compiler builds itself (stage2 = stage3, byte-identical) with its own assembler and ELF writer — no as/ld.");
+  let c3: i64 = card(dst, "Generics, traits, dyn", "Generic functions and types, traits with dynamic dispatch, enums with payloads, pattern matching and Result-based errors.");
+  let c4: i64 = card(dst, "Threads &amp; async", "OS threads plus stackless async for servers and tools, with channels and timers in the standard library.");
+  let c5: i64 = card(dst, "TLS, HTTP, SQLite in std", "Native TLS client, HTTP/WebSocket, JSON and an embedded SQLite — the standard library ships with the compiler, trilingual like everything else.");
+  let c6: i64 = card(dst, "Many targets, honestly", "x86-64 native today; AArch64, RISC-V, WebAssembly, Windows and macOS via subset backends — host-stub proven, real-hardware runs still being verified.");
+  let c7: i64 = card(dst, "Signed package registry", "Publish and fetch signed source packages from the hosted registry; consumers verify Ed25519 signatures and checksums.");
+  let c8: i64 = card(dst, "Editor support", "Built-in LSP server and a VS Code grammar, with diagnostics in English, Bangla and Banglish.");
+  let c9: i64 = card(dst, "Explicit unsafe", "Raw pointers, syscalls and inline hardware control live behind <code class='font-mono text-sm bg-pir-100 dark:bg-white/10 rounded px-1'>unsafe</code> — power when you ask for it, safety when you do not.");
+  let z: i64 = add(dst, "</div></div></section>\n");
+  return string_len(dst);
+}
+
+fn measured(dst: &mut String) -> i64 {
+  let a: i64 = add(dst, "<section class='max-w-6xl mx-auto px-4 sm:px-6 py-16'>\n<div class='grid lg:grid-cols-2 gap-10'>\n<div><h2 class='text-3xl font-extrabold tracking-tight'>Measured, not marketed</h2>\n<p class='mt-3 text-slate-600 dark:text-slate-300 leading-7'>Pirbaba is developed against three bars — fast as C, memory-safe as Rust, compiles fast as Go — and every claim is measured. Current speed geomean is roughly <strong>0.86–0.92× of gcc -O2</strong> across the benchmark suite, with per-benchmark crossings both ways; no single-run parity is claimed.</p>\n<ul class='mt-5 space-y-3 leading-7'>\n<li>✓ Bootstrap proven: stage2 and stage3 compilers are byte-identical.</li>\n<li>✓ Dogfooded on real programs: a ripgrep clone, a clap clone, a GUI library and a calculator — problems found there fix the language.</li>\n<li>✓ Fresh-install gate: a release only counts when a clean install builds and runs.</li></ul></div>\n<div class='rounded-3xl bg-amber-50 dark:bg-amber-400/10 ring-1 ring-amber-200 dark:ring-amber-300/20 p-6'>\n<h3 class='font-bold text-lg'>Not 1.0 yet — honestly</h3>\n<p class='mt-2 leading-7 text-slate-700 dark:text-slate-200'>v0.12.0 is usable and dogfooded, but Pirbaba does not call itself 1.0. Still owed:</p>\n<ul class='mt-3 space-y-2 leading-7 list-disc pl-5'>\n<li>Language specification ratified and frozen</li>\n<li>Non-native targets run-verified on real ARM / Windows / macOS hardware</li>\n<li>Reusable prebuilt binary libraries (.prlib) for every package shape</li>\n<li>Per-benchmark speed at or below 1.00× reliably, not just on average</li></ul></div>\n</div></section>\n");
+  return string_len(dst);
+}
+
+fn eco_card(dst: &mut String, name: &str, ver: &str, body: &str, href: &str) -> i64 {
+  let a: i64 = add(dst, "<a href='");
+  let b: i64 = add(dst, href);
+  let c: i64 = add(dst, "' class='group rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition p-6 block'><div class='flex items-center gap-2 flex-wrap'><h3 class='font-bold text-lg group-hover:text-pir-700 dark:group-hover:text-pir-300'>");
+  let d: i64 = add(dst, name);
+  let e: i64 = add(dst, "</h3><span class='rounded-full bg-pir-100 dark:bg-white/10 text-pir-800 dark:text-pir-200 px-2.5 py-0.5 text-xs font-bold'>");
+  let f: i64 = add(dst, ver);
+  let g: i64 = add(dst, "</span></div><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>");
+  let h: i64 = add(dst, body);
+  let i: i64 = add(dst, "</p></a>\n");
+  return string_len(dst);
+}
+
+fn ecosystem(dst: &mut String) -> i64 {
+  let a: i64 = add(dst, "<section id='ecosystem' class='bg-white dark:bg-white/[.03] border-y border-pir-100 dark:border-white/10'>\n<div class='max-w-6xl mx-auto px-4 sm:px-6 py-16'>\n<h2 class='text-3xl font-extrabold tracking-tight'>Ecosystem, dogfooded</h2>\n<p class='mt-3 max-w-3xl text-slate-600 dark:text-slate-300'>Real programs written in Pirbaba prove the language daily. Signed packages are on the registry; sources are on GitHub.</p>\n<div class='mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-5'>\n");
+  let c1: i64 = eco_card(dst, "gui", "0.14.3 · signed", "Native GUI library: X11/Wayland windows, renderer, widgets, Bangla GSUB shaping; Win32 and Cocoa backends.", "https://pirbaba-lang.github.io/pirbaba-registry/p/gui.html");
+  let c2: i64 = eco_card(dst, "clap", "0.7.0 · signed", "clap 4 CLI argument parser copied in Pirbaba — byte-identical help and completions on measured trees.", "https://pirbaba-lang.github.io/pirbaba-registry/p/clap.html");
+  let c3: i64 = eco_card(dst, "pirbaba-ripgrep", "dogfood", "ripgrep rebuilt in Pirbaba Banglish — speed, flags and streaming measured against the real rg.", "https://github.com/Pirbaba-lang/pirbaba-ripgrep");
+  let c4: i64 = eco_card(dst, "pirbaba-calculator", "dogfood", "Scientific and graphing calculator with SQLite history and a trilingual GUI.", "https://github.com/Pirbaba-lang/pirbaba-calculator");
+  let c5: i64 = eco_card(dst, "pirbaba-registry", "hosted", "Signed package registry with search in English, Bangla and Banglish — tooling written in Pirbaba.", "https://pirbaba-lang.github.io/pirbaba-registry/");
+  let c6: i64 = eco_card(dst, "pirbaba-examples", "CI-verified", "Runnable examples in all three spellings, verified against the released compiler.", "https://github.com/Pirbaba-lang/pirbaba-examples");
+  let z: i64 = add(dst, "</div></div></section>\n");
+  return string_len(dst);
+}
+
+fn footer(dst: &mut String) -> i64 {
+  let a: i64 = add(dst, "<section class='max-w-6xl mx-auto px-4 sm:px-6 py-16 text-center'>\n<h2 class='text-3xl font-extrabold tracking-tight'>Start in the spelling you think in.</h2>\n<p class='mt-3 text-slate-600 dark:text-slate-300' lang='bn'>ইংরেজি, বাংলা, বাংলিশ — যেটায় ভাবেন, সেটায় লিখুন।</p>\n<div class='mt-6 flex flex-wrap justify-center gap-3'>\n<a href='https://github.com/Pirbaba-lang/pirbaba-lang/releases' class='rounded-xl bg-pir-700 text-white font-bold px-5 py-3 hover:bg-pir-600'>Download v0.12.0</a>\n<a href='https://github.com/Pirbaba-lang' class='rounded-xl ring-1 ring-pir-300 dark:ring-white/20 font-bold px-5 py-3 hover:bg-pir-100 dark:hover:bg-white/10'>Pirbaba-lang on GitHub</a></div></section>\n</main>\n<footer class='border-t border-pir-100 dark:border-white/10'>\n<div class='max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-wrap items-center gap-3 text-sm text-slate-500 dark:text-slate-400'>\n");
+  let l: i64 = logo(dst);
+  let b: i64 = add(dst, "<span><strong class='text-slate-700 dark:text-slate-200'>Pirbaba</strong> · MIT licensed · English = <span lang='bn'>বাংলা</span> = Banglish</span>\n<nav class='ml-auto flex gap-4 font-medium' aria-label='Footer'>\n<a class='hover:text-pir-700 dark:hover:text-pir-300' href='https://github.com/Pirbaba-lang/pirbaba-lang'>Language</a>\n<a class='hover:text-pir-700 dark:hover:text-pir-300' href='https://pirbaba-lang.github.io/pirbaba-registry/'>Registry</a>\n<a class='hover:text-pir-700 dark:hover:text-pir-300' href='https://github.com/Pirbaba-lang/pirbaba-examples'>Examples</a>\n<a class='hover:text-pir-700 dark:hover:text-pir-300' href='https://github.com/Pirbaba-lang/language-pirbaba'>Grammar</a></nav>\n</div></footer>\n<script>\ndocument.getElementById('theme').addEventListener('click',function(){var d=document.documentElement.classList.toggle('dark');localStorage.theme=d?'dark':'light'});\ndocument.querySelectorAll('[data-copy]').forEach(function(btn){btn.addEventListener('click',function(){var t=document.getElementById(btn.dataset.copy).textContent;navigator.clipboard.writeText(t).then(function(){btn.textContent='Copied ✓';setTimeout(function(){btn.textContent='Copy'},1600)})})});\ndocument.querySelectorAll('[data-tab]').forEach(function(btn){btn.addEventListener('click',function(){document.querySelectorAll('[data-tab]').forEach(function(b){b.setAttribute('aria-selected',b===btn?'true':'false')});document.querySelectorAll('[data-panel]').forEach(function(p){p.hidden=p.dataset.panel!==btn.dataset.tab})})});\n</script>\n</body>\n</html>\n");
+  return string_len(dst);
+}
+
+fn index_html() -> String {
+  let mut s: String = string_new();
+  let i: i64 = string_init(&mut s);
+  let h: i64 = head(&mut s, "Pirbaba — English = Bangla = Banglish");
+  let n: i64 = nav(&mut s);
+  let a: i64 = hero(&mut s);
+  let b: i64 = code_tabs(&mut s);
+  let c: i64 = features(&mut s);
+  let d: i64 = measured(&mut s);
+  let e: i64 = ecosystem(&mut s);
+  let f: i64 = footer(&mut s);
+  return s;
+}
+
+fn notfound_html() -> String {
+  let mut s: String = string_new();
+  let i: i64 = string_init(&mut s);
+  let h: i64 = head(&mut s, "404 — Pirbaba");
+  let n: i64 = nav(&mut s);
+  let a: i64 = add(&mut s, "<section class='max-w-6xl mx-auto px-4 sm:px-6 py-24 text-center'><p class='text-7xl font-extrabold text-pir-700 dark:text-pir-300'>404</p><h1 class='mt-4 text-3xl font-extrabold'>This page moved out. <span lang='bn'>পেজটা পাওয়া যায়নি।</span></h1><p class='mt-3 text-slate-600 dark:text-slate-300'>The borrow checker could not find it either.</p><a href='./' class='inline-block mt-8 rounded-xl bg-pir-700 text-white font-bold px-5 py-3 hover:bg-pir-600'>Back home</a></section>\n</main>\n</body>\n</html>\n");
+  return s;
+}
+
+fn main() -> i64 {
+  let mut root: String = s_new(".");
+  let mut check: i64 = 0;
+  let mut argi: i64 = 1;
+  while argi < args_count() {
+    let mut a: String = string_new();
+    let ai: i64 = string_init(&mut a);
+    let ok: bool = arg_copy(argi, &mut a);
+    if string_eq_str(&a, "--check") { check = 1; }
+    if string_eq_str(&a, "--check") == false {
+      if string_len(&a) > 0 {
+        let mut nr: String = string_new();
+        let ni: i64 = string_init(&mut nr);
+        let mut j: i64 = 0;
+        while j < string_len(&a) {
+          let p: bool = string_push_byte(&mut nr, string_byte_at(&a, j));
+          j = j + 1;
+        }
+        root = nr;
+      }
+    }
+    argi = argi + 1;
+  }
+  let mut fails: i64 = 0;
+  let idx: String = index_html();
+  fails = fails + emit(&root, "index.html", &idx, check);
+  let nf: String = notfound_html();
+  fails = fails + emit(&root, "404.html", &nf, check);
+  let fav: String = s_new("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><rect width='96' height='96' rx='18' fill='#06231a'/><rect x='16' y='12' width='13' height='13' rx='3' fill='#006a4e'/><rect x='33' y='12' width='13' height='13' rx='3' fill='#00a86b'/><rect x='50' y='12' width='13' height='13' rx='3' fill='#2ee6a8'/><rect x='67' y='12' width='13' height='13' rx='3' fill='#2ee6a8'/><rect x='16' y='29' width='13' height='13' rx='3' fill='#006a4e'/><rect x='33' y='29' width='13' height='13' rx='3' fill='#00a86b'/><rect x='67' y='29' width='13' height='13' rx='3' fill='#2ee6a8'/><rect x='16' y='46' width='13' height='13' rx='3' fill='#006a4e'/><rect x='33' y='46' width='13' height='13' rx='3' fill='#00a86b'/><rect x='50' y='46' width='13' height='13' rx='3' fill='#2ee6a8'/><rect x='67' y='46' width='13' height='13' rx='3' fill='#f42a41'/><rect x='16' y='63' width='13' height='13' rx='3' fill='#006a4e'/></svg>\n");
+  fails = fails + emit(&root, "favicon.svg", &fav, check);
+  let sm: String = s_new("<?xml version='1.0' encoding='UTF-8'?>\n<urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9'><url><loc>https://pirbaba-lang.github.io/</loc></url></urlset>\n");
+  fails = fails + emit(&root, "sitemap.xml", &sm, check);
+  let rb: String = s_new("User-agent: *\nAllow: /\nSitemap: https://pirbaba-lang.github.io/sitemap.xml\n");
+  fails = fails + emit(&root, "robots.txt", &rb, check);
+  if fails > 0 {
+    eprintln("build_site: FAIL");
+    return 1;
+  }
+  if check == 1 { println("check ok"); }
+  return 0;
+}

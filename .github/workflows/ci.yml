@@ -1,0 +1,29 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No Python
+        run: |
+          if git ls-files '*.py' | grep .; then
+            echo 'Python files are not allowed; tooling is Pirbaba'
+            exit 1
+          fi
+      - name: Download released Pirbaba
+        run: |
+          gh release download v0.12.0 -R Pirbaba-lang/pirbaba-lang \
+            -p 'pirbaba-0.12.0-linux-x86_64.tar.gz'
+          tar xzf pirbaba-0.12.0-linux-x86_64.tar.gz
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Build generator and check site
+        run: |
+          export PIRBABA_HOME="$PWD/pirbaba-0.12.0"
+          ./pirbaba-0.12.0/pirbaba build scripts/build_site.prr /tmp/build_site
+          /tmp/build_site --check .
+          /tmp/build_site .
+          git diff --exit-code

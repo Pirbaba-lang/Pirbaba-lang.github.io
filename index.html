@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang='en' class='scroll-smooth'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Pirbaba — English = Bangla = Banglish</title>
+<meta name='description' content='Pirbaba — a self-hosting programming language you can write in English, Bangla or Banglish. Rust-like ownership safety, no GC, single binary.'>
+<meta property='og:title' content='Pirbaba — English = Bangla = Banglish'>
+<meta property='og:description' content='A self-hosting language with ownership safety and no GC. Write it in English, Bangla or Banglish — 1:1:1.'>
+<meta property='og:type' content='website'>
+<meta property='og:url' content='https://pirbaba-lang.github.io/'>
+<meta name='theme-color' content='#006a4e'>
+<link rel='icon' href='favicon.svg' type='image/svg+xml'>
+<script src='https://cdn.tailwindcss.com'></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{pir:{50:'#eefaf3',100:'#d7f5e4',200:'#b2eacd',300:'#7fd8ae',400:'#45bd8a',500:'#22a06f',600:'#12805a',700:'#006a4e',800:'#07543f',900:'#06231a',950:'#04150f'}},fontFamily:{sans:['system-ui','-apple-system','Segoe UI','Noto Sans Bengali','sans-serif'],mono:['ui-monospace','SFMono-Regular','Menlo','Consolas','monospace']}}}};</script>
+<script>if(localStorage.theme==='dark'||(!('theme' in localStorage)&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}</script>
+<style>.bitgrid{background-image:repeating-conic-gradient(rgba(255,255,255,.05) 0 25%,transparent 0 50%);background-size:18px 18px}.tabbtn[aria-selected='true']{background:#006a4e;color:#fff}@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}</style>
+</head>
+<body class='bg-pir-50 text-slate-900 dark:bg-pir-950 dark:text-slate-100 antialiased'>
+<a href='#main' class='sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:px-4 focus:py-2'>Skip to content</a>
+<header class='sticky top-0 z-40 backdrop-blur bg-white/85 dark:bg-pir-950/85 border-b border-pir-100 dark:border-white/10'>
+<nav class='max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3' aria-label='Main'>
+<a href='./' class='flex items-center gap-2.5 font-bold text-lg whitespace-nowrap'><svg width='34' height='34' viewBox='0 0 96 96' aria-hidden='true' class='shrink-0'><rect width='96' height='96' rx='18' fill='#06231a'/><rect x='16' y='12' width='13' height='13' rx='3' fill='#006a4e'/><rect x='33' y='12' width='13' height='13' rx='3' fill='#00a86b'/><rect x='50' y='12' width='13' height='13' rx='3' fill='#2ee6a8'/><rect x='67' y='12' width='13' height='13' rx='3' fill='#2ee6a8'/><rect x='16' y='29' width='13' height='13' rx='3' fill='#006a4e'/><rect x='33' y='29' width='13' height='13' rx='3' fill='#00a86b'/><rect x='67' y='29' width='13' height='13' rx='3' fill='#2ee6a8'/><rect x='16' y='46' width='13' height='13' rx='3' fill='#006a4e'/><rect x='33' y='46' width='13' height='13' rx='3' fill='#00a86b'/><rect x='50' y='46' width='13' height='13' rx='3' fill='#2ee6a8'/><rect x='67' y='46' width='13' height='13' rx='3' fill='#f42a41'/><rect x='16' y='63' width='13' height='13' rx='3' fill='#006a4e'/></svg>Pirbaba <span class='hidden sm:inline text-pir-700 dark:text-pir-300 font-semibold' lang='bn'>পিরবাবা</span></a>
+<div class='ml-auto flex items-center gap-1 sm:gap-2 text-sm font-medium'>
+<a class='hidden md:inline px-3 py-2 rounded-lg hover:bg-pir-100 dark:hover:bg-white/10' href='#code'>Code</a>
+<a class='hidden md:inline px-3 py-2 rounded-lg hover:bg-pir-100 dark:hover:bg-white/10' href='#features'>Features</a>
+<a class='hidden md:inline px-3 py-2 rounded-lg hover:bg-pir-100 dark:hover:bg-white/10' href='#ecosystem'>Ecosystem</a>
+<a class='px-3 py-2 rounded-lg hover:bg-pir-100 dark:hover:bg-white/10' href='https://pirbaba-lang.github.io/pirbaba-registry/'>Registry</a>
+<a class='px-3 py-2 rounded-lg hover:bg-pir-100 dark:hover:bg-white/10' href='https://github.com/Pirbaba-lang/pirbaba-lang'>GitHub</a>
+<button id='theme' type='button' aria-label='Toggle dark mode' class='px-3 py-2 rounded-lg border border-pir-200 dark:border-white/15 hover:bg-pir-100 dark:hover:bg-white/10 whitespace-nowrap'>◐ Theme</button>
+</div></nav></header>
+<main id='main'>
+<section class='bitgrid bg-gradient-to-br from-pir-900 via-pir-800 to-pir-700 text-white'>
+<div class='max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24'>
+<p class='inline-flex items-center gap-2 rounded-full bg-white/10 ring-1 ring-white/20 px-3 py-1 text-sm font-medium'>v0.12.0 · self-hosting · MIT</p>
+<h1 class='mt-6 text-4xl sm:text-6xl font-extrabold tracking-tight leading-tight'>Write code in your<br>own language.<br><span lang='bn' class='text-pir-200'>নিজের ভাষায় কোড লিখুন।</span></h1>
+<p class='mt-6 max-w-2xl text-lg text-pir-50/90'>Pirbaba is a self-hosting programming language with Rust-like ownership and borrow safety, explicit unsafe for hardware control, and no garbage collector. Every keyword, type and standard-library name exists in <strong>English = Bangla = Banglish, 1:1:1</strong> — the same program, three spellings.</p>
+<div class='mt-8 max-w-2xl relative rounded-2xl bg-black/45 ring-1 ring-white/15 shadow-xl'>
+<pre class='overflow-x-auto p-4 pr-24 font-mono text-sm leading-6'><code id='install'>curl -fsSL https://raw.githubusercontent.com/Pirbaba-lang/pirbaba-lang/main/install.sh | sh</code></pre>
+<button type='button' data-copy='install' class='absolute top-3 right-3 rounded-lg bg-pir-600 hover:bg-pir-500 px-3 py-1.5 text-sm font-semibold'>Copy</button></div>
+<div class='mt-8 flex flex-wrap gap-3'>
+<a href='https://github.com/Pirbaba-lang/pirbaba-lang' class='rounded-xl bg-white text-pir-900 font-bold px-5 py-3 hover:bg-pir-100'>Get Pirbaba on GitHub</a>
+<a href='https://pirbaba-lang.github.io/pirbaba-registry/' class='rounded-xl ring-1 ring-white/40 font-bold px-5 py-3 hover:bg-white/10'>Package registry</a>
+<a href='https://github.com/Pirbaba-lang/pirbaba-examples' class='rounded-xl ring-1 ring-white/40 font-bold px-5 py-3 hover:bg-white/10'>Examples</a></div>
+<dl class='mt-12 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl'>
+<div class='rounded-2xl bg-white/10 ring-1 ring-white/15 p-4'><dt class='text-sm text-pir-100'>Spellings</dt><dd class='text-2xl font-extrabold'>3 = 1:1:1</dd></div>
+<div class='rounded-2xl bg-white/10 ring-1 ring-white/15 p-4'><dt class='text-sm text-pir-100'>Bootstrap</dt><dd class='text-2xl font-extrabold'>stage2 = stage3</dd></div>
+<div class='rounded-2xl bg-white/10 ring-1 ring-white/15 p-4'><dt class='text-sm text-pir-100'>Speed vs gcc -O2</dt><dd class='text-2xl font-extrabold'>~0.86–0.92×</dd></div>
+<div class='rounded-2xl bg-white/10 ring-1 ring-white/15 p-4'><dt class='text-sm text-pir-100'>Garbage collector</dt><dd class='text-2xl font-extrabold'>None</dd></div></dl>
+</div></section>
+<section id='code' class='max-w-6xl mx-auto px-4 sm:px-6 py-16'>
+<h2 class='text-3xl font-extrabold tracking-tight'>One program. Three spellings. <span lang='bn' class='text-pir-700 dark:text-pir-300'>এক প্রোগ্রাম, তিন বানান।</span></h2>
+<p class='mt-3 max-w-3xl text-slate-600 dark:text-slate-300'>The same Fibonacci program from the examples repository — each version compiles and runs identically (verified: exit 42). Mix spellings in one file if you like; the compiler treats them as the same tokens.</p>
+<div class='mt-8 rounded-3xl overflow-hidden ring-1 ring-pir-900/10 dark:ring-white/10 shadow-lg bg-white dark:bg-white/5'>
+<div class='flex flex-wrap gap-2 p-3 border-b border-pir-100 dark:border-white/10' role='tablist' aria-label='Language spelling'>
+<button type='button' role='tab' aria-selected='true' data-tab='en' class='tabbtn rounded-full px-4 py-2 font-semibold bg-pir-100 dark:bg-white/10'>English</button>
+<button type='button' role='tab' aria-selected='false' data-tab='bn' class='tabbtn rounded-full px-4 py-2 font-semibold bg-pir-100 dark:bg-white/10' lang='bn'>বাংলা</button>
+<button type='button' role='tab' aria-selected='false' data-tab='banglish' class='tabbtn rounded-full px-4 py-2 font-semibold bg-pir-100 dark:bg-white/10'>Banglish</button>
+<span class='ml-auto self-center font-mono text-sm text-slate-500 dark:text-slate-400'>fib.prr</span></div>
+<pre data-panel='en' class='overflow-x-auto bg-pir-950 text-pir-50 p-5 font-mono text-sm leading-7'><code>// fib
+fn fib(n: i64) -&gt; i64 { if n &lt; 2 { return n; } return fib(n - 1) + fib(n - 2); }
+fn main() -&gt; i64 {
+  let mut s: i64 = 0; let mut i: i64 = 0;
+  while i &lt; 10 { s = s + i; i = i + 1; }
+  if s == 45 { if fib(10) == 55 { return 42; } }
+  return 1;
+}</code></pre>
+<pre data-panel='bn' hidden class='overflow-x-auto bg-pir-950 text-pir-50 p-5 font-mono text-sm leading-7'><code lang='bn'>কাজ ফিব(ন: সংখ্যা) -&gt; সংখ্যা { যদি ন &lt; ২ { ফেরত ন; } ফেরত ফিব(ন - ১) + ফিব(ন - ২); }
+কাজ মূল() -&gt; সংখ্যা {
+  ধরো বদলানো যোগ: সংখ্যা = ০; ধরো বদলানো ক: সংখ্যা = ০;
+  যতক্ষণ ক &lt; ১০ { যোগ = যোগ + ক; ক = ক + ১; }
+  যদি যোগ == ৪৫ { যদি ফিব(১০) == ৫৫ { ফেরত ৪২; } }
+  ফেরত ১;
+}</code></pre>
+<pre data-panel='banglish' hidden class='overflow-x-auto bg-pir-950 text-pir-50 p-5 font-mono text-sm leading-7'><code>kaj fib(n: songkhya) -&gt; songkhya { jodi n &lt; 2 { ferot n; } ferot fib(n - 1) + fib(n - 2); }
+kaj mul() -&gt; songkhya {
+  dhoro bodlano s: songkhya = 0; dhoro bodlano i: songkhya = 0;
+  jotokkhon i &lt; 10 { s = s + i; i = i + 1; }
+  jodi s == 45 { jodi fib(10) == 55 { ferot 42; } }
+  ferot 1;
+}</code></pre>
+</div></section>
+<section id='features' class='bg-white dark:bg-white/[.03] border-y border-pir-100 dark:border-white/10'>
+<div class='max-w-6xl mx-auto px-4 sm:px-6 py-16'>
+<h2 class='text-3xl font-extrabold tracking-tight'>Close to the metal, safe by default</h2>
+<div class='mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-5'>
+<article class='rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md transition p-6'><h3 class='font-bold text-lg'>Ownership &amp; borrowing</h3><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>Rust-like move semantics, borrows and lifetimes checked at compile time. No GC pauses, no use-after-free in safe code.</p></article>
+<article class='rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md transition p-6'><h3 class='font-bold text-lg'>Single self-hosting binary</h3><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>Bootstrapped from hand-written x86-64 assembly; the compiler builds itself (stage2 = stage3, byte-identical) with its own assembler and ELF writer — no as/ld.</p></article>
+<article class='rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md transition p-6'><h3 class='font-bold text-lg'>Generics, traits, dyn</h3><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>Generic functions and types, traits with dynamic dispatch, enums with payloads, pattern matching and Result-based errors.</p></article>
+<article class='rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md transition p-6'><h3 class='font-bold text-lg'>Threads &amp; async</h3><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>OS threads plus stackless async for servers and tools, with channels and timers in the standard library.</p></article>
+<article class='rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md transition p-6'><h3 class='font-bold text-lg'>TLS, HTTP, SQLite in std</h3><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>Native TLS client, HTTP/WebSocket, JSON and an embedded SQLite — the standard library ships with the compiler, trilingual like everything else.</p></article>
+<article class='rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md transition p-6'><h3 class='font-bold text-lg'>Many targets, honestly</h3><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>x86-64 native today; AArch64, RISC-V, WebAssembly, Windows and macOS via subset backends — host-stub proven, real-hardware runs still being verified.</p></article>
+<article class='rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md transition p-6'><h3 class='font-bold text-lg'>Signed package registry</h3><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>Publish and fetch signed source packages from the hosted registry; consumers verify Ed25519 signatures and checksums.</p></article>
+<article class='rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md transition p-6'><h3 class='font-bold text-lg'>Editor support</h3><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>Built-in LSP server and a VS Code grammar, with diagnostics in English, Bangla and Banglish.</p></article>
+<article class='rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md transition p-6'><h3 class='font-bold text-lg'>Explicit unsafe</h3><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>Raw pointers, syscalls and inline hardware control live behind <code class='font-mono text-sm bg-pir-100 dark:bg-white/10 rounded px-1'>unsafe</code> — power when you ask for it, safety when you do not.</p></article>
+</div></div></section>
+<section class='max-w-6xl mx-auto px-4 sm:px-6 py-16'>
+<div class='grid lg:grid-cols-2 gap-10'>
+<div><h2 class='text-3xl font-extrabold tracking-tight'>Measured, not marketed</h2>
+<p class='mt-3 text-slate-600 dark:text-slate-300 leading-7'>Pirbaba is developed against three bars — fast as C, memory-safe as Rust, compiles fast as Go — and every claim is measured. Current speed geomean is roughly <strong>0.86–0.92× of gcc -O2</strong> across the benchmark suite, with per-benchmark crossings both ways; no single-run parity is claimed.</p>
+<ul class='mt-5 space-y-3 leading-7'>
+<li>✓ Bootstrap proven: stage2 and stage3 compilers are byte-identical.</li>
+<li>✓ Dogfooded on real programs: a ripgrep clone, a clap clone, a GUI library and a calculator — problems found there fix the language.</li>
+<li>✓ Fresh-install gate: a release only counts when a clean install builds and runs.</li></ul></div>
+<div class='rounded-3xl bg-amber-50 dark:bg-amber-400/10 ring-1 ring-amber-200 dark:ring-amber-300/20 p-6'>
+<h3 class='font-bold text-lg'>Not 1.0 yet — honestly</h3>
+<p class='mt-2 leading-7 text-slate-700 dark:text-slate-200'>v0.12.0 is usable and dogfooded, but Pirbaba does not call itself 1.0. Still owed:</p>
+<ul class='mt-3 space-y-2 leading-7 list-disc pl-5'>
+<li>Language specification ratified and frozen</li>
+<li>Non-native targets run-verified on real ARM / Windows / macOS hardware</li>
+<li>Reusable prebuilt binary libraries (.prlib) for every package shape</li>
+<li>Per-benchmark speed at or below 1.00× reliably, not just on average</li></ul></div>
+</div></section>
+<section id='ecosystem' class='bg-white dark:bg-white/[.03] border-y border-pir-100 dark:border-white/10'>
+<div class='max-w-6xl mx-auto px-4 sm:px-6 py-16'>
+<h2 class='text-3xl font-extrabold tracking-tight'>Ecosystem, dogfooded</h2>
+<p class='mt-3 max-w-3xl text-slate-600 dark:text-slate-300'>Real programs written in Pirbaba prove the language daily. Signed packages are on the registry; sources are on GitHub.</p>
+<div class='mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-5'>
+<a href='https://pirbaba-lang.github.io/pirbaba-registry/p/gui.html' class='group rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition p-6 block'><div class='flex items-center gap-2 flex-wrap'><h3 class='font-bold text-lg group-hover:text-pir-700 dark:group-hover:text-pir-300'>gui</h3><span class='rounded-full bg-pir-100 dark:bg-white/10 text-pir-800 dark:text-pir-200 px-2.5 py-0.5 text-xs font-bold'>0.14.3 · signed</span></div><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>Native GUI library: X11/Wayland windows, renderer, widgets, Bangla GSUB shaping; Win32 and Cocoa backends.</p></a>
+<a href='https://pirbaba-lang.github.io/pirbaba-registry/p/clap.html' class='group rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition p-6 block'><div class='flex items-center gap-2 flex-wrap'><h3 class='font-bold text-lg group-hover:text-pir-700 dark:group-hover:text-pir-300'>clap</h3><span class='rounded-full bg-pir-100 dark:bg-white/10 text-pir-800 dark:text-pir-200 px-2.5 py-0.5 text-xs font-bold'>0.7.0 · signed</span></div><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>clap 4 CLI argument parser copied in Pirbaba — byte-identical help and completions on measured trees.</p></a>
+<a href='https://github.com/Pirbaba-lang/pirbaba-ripgrep' class='group rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition p-6 block'><div class='flex items-center gap-2 flex-wrap'><h3 class='font-bold text-lg group-hover:text-pir-700 dark:group-hover:text-pir-300'>pirbaba-ripgrep</h3><span class='rounded-full bg-pir-100 dark:bg-white/10 text-pir-800 dark:text-pir-200 px-2.5 py-0.5 text-xs font-bold'>dogfood</span></div><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>ripgrep rebuilt in Pirbaba Banglish — speed, flags and streaming measured against the real rg.</p></a>
+<a href='https://github.com/Pirbaba-lang/pirbaba-calculator' class='group rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition p-6 block'><div class='flex items-center gap-2 flex-wrap'><h3 class='font-bold text-lg group-hover:text-pir-700 dark:group-hover:text-pir-300'>pirbaba-calculator</h3><span class='rounded-full bg-pir-100 dark:bg-white/10 text-pir-800 dark:text-pir-200 px-2.5 py-0.5 text-xs font-bold'>dogfood</span></div><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>Scientific and graphing calculator with SQLite history and a trilingual GUI.</p></a>
+<a href='https://pirbaba-lang.github.io/pirbaba-registry/' class='group rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition p-6 block'><div class='flex items-center gap-2 flex-wrap'><h3 class='font-bold text-lg group-hover:text-pir-700 dark:group-hover:text-pir-300'>pirbaba-registry</h3><span class='rounded-full bg-pir-100 dark:bg-white/10 text-pir-800 dark:text-pir-200 px-2.5 py-0.5 text-xs font-bold'>hosted</span></div><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>Signed package registry with search in English, Bangla and Banglish — tooling written in Pirbaba.</p></a>
+<a href='https://github.com/Pirbaba-lang/pirbaba-examples' class='group rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition p-6 block'><div class='flex items-center gap-2 flex-wrap'><h3 class='font-bold text-lg group-hover:text-pir-700 dark:group-hover:text-pir-300'>pirbaba-examples</h3><span class='rounded-full bg-pir-100 dark:bg-white/10 text-pir-800 dark:text-pir-200 px-2.5 py-0.5 text-xs font-bold'>CI-verified</span></div><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>Runnable examples in all three spellings, verified against the released compiler.</p></a>
+</div></div></section>
+<section class='max-w-6xl mx-auto px-4 sm:px-6 py-16 text-center'>
+<h2 class='text-3xl font-extrabold tracking-tight'>Start in the spelling you think in.</h2>
+<p class='mt-3 text-slate-600 dark:text-slate-300' lang='bn'>ইংরেজি, বাংলা, বাংলিশ — যেটায় ভাবেন, সেটায় লিখুন।</p>
+<div class='mt-6 flex flex-wrap justify-center gap-3'>
+<a href='https://github.com/Pirbaba-lang/pirbaba-lang/releases' class='rounded-xl bg-pir-700 text-white font-bold px-5 py-3 hover:bg-pir-600'>Download v0.12.0</a>
+<a href='https://github.com/Pirbaba-lang' class='rounded-xl ring-1 ring-pir-300 dark:ring-white/20 font-bold px-5 py-3 hover:bg-pir-100 dark:hover:bg-white/10'>Pirbaba-lang on GitHub</a></div></section>
+</main>
+<footer class='border-t border-pir-100 dark:border-white/10'>
+<div class='max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-wrap items-center gap-3 text-sm text-slate-500 dark:text-slate-400'>
+<svg width='34' height='34' viewBox='0 0 96 96' aria-hidden='true' class='shrink-0'><rect width='96' height='96' rx='18' fill='#06231a'/><rect x='16' y='12' width='13' height='13' rx='3' fill='#006a4e'/><rect x='33' y='12' width='13' height='13' rx='3' fill='#00a86b'/><rect x='50' y='12' width='13' height='13' rx='3' fill='#2ee6a8'/><rect x='67' y='12' width='13' height='13' rx='3' fill='#2ee6a8'/><rect x='16' y='29' width='13' height='13' rx='3' fill='#006a4e'/><rect x='33' y='29' width='13' height='13' rx='3' fill='#00a86b'/><rect x='67' y='29' width='13' height='13' rx='3' fill='#2ee6a8'/><rect x='16' y='46' width='13' height='13' rx='3' fill='#006a4e'/><rect x='33' y='46' width='13' height='13' rx='3' fill='#00a86b'/><rect x='50' y='46' width='13' height='13' rx='3' fill='#2ee6a8'/><rect x='67' y='46' width='13' height='13' rx='3' fill='#f42a41'/><rect x='16' y='63' width='13' height='13' rx='3' fill='#006a4e'/></svg><span><strong class='text-slate-700 dark:text-slate-200'>Pirbaba</strong> · MIT licensed · English = <span lang='bn'>বাংলা</span> = Banglish</span>
+<nav class='ml-auto flex gap-4 font-medium' aria-label='Footer'>
+<a class='hover:text-pir-700 dark:hover:text-pir-300' href='https://github.com/Pirbaba-lang/pirbaba-lang'>Language</a>
+<a class='hover:text-pir-700 dark:hover:text-pir-300' href='https://pirbaba-lang.github.io/pirbaba-registry/'>Registry</a>
+<a class='hover:text-pir-700 dark:hover:text-pir-300' href='https://github.com/Pirbaba-lang/pirbaba-examples'>Examples</a>
+<a class='hover:text-pir-700 dark:hover:text-pir-300' href='https://github.com/Pirbaba-lang/language-pirbaba'>Grammar</a></nav>
+</div></footer>
+<script>
+document.getElementById('theme').addEventListener('click',function(){var d=document.documentElement.classList.toggle('dark');localStorage.theme=d?'dark':'light'});
+document.querySelectorAll('[data-copy]').forEach(function(btn){btn.addEventListener('click',function(){var t=document.getElementById(btn.dataset.copy).textContent;navigator.clipboard.writeText(t).then(function(){btn.textContent='Copied ✓';setTimeout(function(){btn.textContent='Copy'},1600)})})});
+document.querySelectorAll('[data-tab]').forEach(function(btn){btn.addEventListener('click',function(){document.querySelectorAll('[data-tab]').forEach(function(b){b.setAttribute('aria-selected',b===btn?'true':'false')});document.querySelectorAll('[data-panel]').forEach(function(p){p.hidden=p.dataset.panel!==btn.dataset.tab})})});
+</script>
+</body>
+</html>
