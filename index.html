@@ -36,7 +36,7 @@
 <h1 class='mt-6 text-4xl sm:text-6xl font-extrabold tracking-tight leading-tight'>Write code in your<br>own language.<br><span lang='bn' class='text-pir-200'>নিজের ভাষায় কোড লিখুন।</span></h1>
 <p class='mt-6 max-w-2xl text-lg text-pir-50/90'>Pirbaba is a self-hosting programming language with Rust-like ownership and borrow safety, explicit unsafe for hardware control, and no garbage collector. Every keyword, type and standard-library name exists in <strong>English = Bangla = Banglish, 1:1:1</strong> — the same program, three spellings.</p>
 <div class='mt-8 max-w-2xl relative rounded-2xl bg-black/45 ring-1 ring-white/15 shadow-xl'>
-<pre class='overflow-x-auto p-4 pr-24 font-mono text-sm leading-6'><code id='install'>curl -fsSL https://raw.githubusercontent.com/Pirbaba-lang/pirbaba-lang/main/install.sh | sh</code></pre>
+<pre class='p-4 pr-24 font-mono text-[13px] leading-6 whitespace-pre-wrap break-all'><code id='install'>curl -fsSL https://raw.githubusercontent.com/Pirbaba-lang/pirbaba-lang/main/install.sh | sh</code></pre>
 <button type='button' data-copy='install' class='absolute top-3 right-3 rounded-lg bg-pir-600 hover:bg-pir-500 px-3 py-1.5 text-sm font-semibold'>Copy</button></div>
 <div class='mt-8 flex flex-wrap gap-3'>
 <a href='https://github.com/Pirbaba-lang/pirbaba-lang' class='rounded-xl bg-white text-pir-900 font-bold px-5 py-3 hover:bg-pir-100'>Get Pirbaba on GitHub</a>
@@ -44,7 +44,7 @@
 <a href='https://github.com/Pirbaba-lang/pirbaba-examples' class='rounded-xl ring-1 ring-white/40 font-bold px-5 py-3 hover:bg-white/10'>Examples</a></div>
 <dl class='mt-12 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl'>
 <div class='rounded-2xl bg-white/10 ring-1 ring-white/15 p-4'><dt class='text-sm text-pir-100'>Spellings</dt><dd class='text-2xl font-extrabold'>3 = 1:1:1</dd></div>
-<div class='rounded-2xl bg-white/10 ring-1 ring-white/15 p-4'><dt class='text-sm text-pir-100'>Bootstrap</dt><dd class='text-2xl font-extrabold'>stage2 = stage3</dd></div>
+<div class='rounded-2xl bg-white/10 ring-1 ring-white/15 p-4'><dt class='text-sm text-pir-100'>Bootstrap</dt><dd class='text-2xl font-extrabold'>stage2=stage3</dd></div>
 <div class='rounded-2xl bg-white/10 ring-1 ring-white/15 p-4'><dt class='text-sm text-pir-100'>Speed vs gcc -O2</dt><dd class='text-2xl font-extrabold'>~0.86–0.92×</dd></div>
 <div class='rounded-2xl bg-white/10 ring-1 ring-white/15 p-4'><dt class='text-sm text-pir-100'>Garbage collector</dt><dd class='text-2xl font-extrabold'>None</dd></div></dl>
 </div></section>
@@ -85,7 +85,7 @@ kaj mul() -&gt; songkhya {
 <h2 class='text-3xl font-extrabold tracking-tight'>Close to the metal, safe by default</h2>
 <div class='mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-5'>
 <article class='rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md transition p-6'><h3 class='font-bold text-lg'>Ownership &amp; borrowing</h3><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>Rust-like move semantics, borrows and lifetimes checked at compile time. No GC pauses, no use-after-free in safe code.</p></article>
-<article class='rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md transition p-6'><h3 class='font-bold text-lg'>Single self-hosting binary</h3><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>Bootstrapped from hand-written x86-64 assembly; the compiler builds itself (stage2 = stage3, byte-identical) with its own assembler and ELF writer — no as/ld.</p></article>
+<article class='rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md transition p-6'><h3 class='font-bold text-lg'>Single self-hosting binary</h3><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>Bootstrapped from hand-written x86-64 assembly; the compiler builds itself (stage2=stage3, byte-identical) with its own assembler and ELF writer — no as/ld.</p></article>
 <article class='rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md transition p-6'><h3 class='font-bold text-lg'>Generics, traits, dyn</h3><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>Generic functions and types, traits with dynamic dispatch, enums with payloads, pattern matching and Result-based errors.</p></article>
 <article class='rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md transition p-6'><h3 class='font-bold text-lg'>Threads &amp; async</h3><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>OS threads plus stackless async for servers and tools, with channels and timers in the standard library.</p></article>
 <article class='rounded-3xl bg-white dark:bg-white/5 ring-1 ring-pir-900/5 dark:ring-white/10 shadow-sm hover:shadow-md transition p-6'><h3 class='font-bold text-lg'>TLS, HTTP, SQLite in std</h3><p class='mt-2 text-slate-600 dark:text-slate-300 leading-7'>Native TLS client, HTTP/WebSocket, JSON and an embedded SQLite — the standard library ships with the compiler, trilingual like everything else.</p></article>
