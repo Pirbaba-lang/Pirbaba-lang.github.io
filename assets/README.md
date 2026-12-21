@@ -1,5 +1,9 @@
-Tailwind CSS Play CDN v3.4.17, vendored for self-contained static hosting.
-Tailwind CSS is MIT licensed: https://github.com/tailwindlabs/tailwindcss/blob/main/LICENSE
+site.css — static utility CSS generated once from the Tailwind CSS
+Play v3.4.17 build (rendering index.html + 404.html and saving the
+generated sheet), so the page ships no 407 KB CSS runtime. Tailwind
+CSS is MIT licensed:
+https://github.com/tailwindlabs/tailwindcss/blob/main/LICENSE
+Regeneration procedure: see the header comment in site.css.
 
 Fonts vendored under assets/fonts (OFL), subset to 4 WOFF2 files:
 Hind Siliguri Regular + Bold (Bangla U+0980-09FF + Latin body),
